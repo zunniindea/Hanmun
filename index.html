@@ -1,0 +1,1459 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>1학년 한문 2학기 기말 내신 실전 모의고사 &amp; 단권화 암기장</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.9.3/dist/confetti.browser.min.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Noto+Sans+KR:wght@400;500;700;800&family=Noto+Serif+KR:wght@600;700&display=swap" rel="stylesheet" />
+  <style>
+    body {
+      font-family: 'Inter', 'Noto Sans KR', -apple-system, BlinkMacSystemFont, sans-serif;
+      background: #f1f5f9;
+      color: #0f172a;
+      word-break: keep-all;
+      overflow-wrap: break-word;
+    }
+    .hanja {
+      font-family: 'Noto Serif KR', 'Batang', serif;
+      letter-spacing: 0.04em;
+    }
+    .opt-btn {
+      transition: all 0.15s ease;
+    }
+    .opt-btn:hover:not(:disabled) {
+      transform: translateY(-1px);
+    }
+    .flashcard-inner {
+      transition: transform 0.25s ease, box-shadow 0.2s ease;
+    }
+    .flashcard-inner:active {
+      transform: scale(0.99);
+    }
+  </style>
+</head>
+<body class="min-h-screen py-4 px-3 pb-16 sm:py-8 sm:px-4">
+  <div class="max-w-2xl mx-auto">
+    <div class="bg-white rounded-3xl shadow-xl overflow-hidden border border-slate-200">
+      <!-- Top Header -->
+      <header class="bg-slate-900 text-white px-5 py-5 sm:px-7 sm:py-6">
+        <div class="flex items-start justify-between gap-3">
+          <div class="min-w-0">
+            <div class="inline-flex flex-wrap items-center gap-1.5 text-xs font-semibold text-amber-400 tracking-wide mb-1">
+              <span>2학기 기말고사 내신 대비</span>
+              <span class="text-slate-600">|</span>
+              <span>전 범위 ①~⑪ · 5지선다 24제</span>
+            </div>
+            <h1 class="text-lg sm:text-2xl font-extrabold leading-tight tracking-tight">
+              한문 내신 실전 모의고사
+            </h1>
+          </div>
+          <div id="header-badge" class="shrink-0 bg-slate-800 border border-slate-700 rounded-full px-3.5 py-1.5 text-xs sm:text-sm font-bold text-slate-100">
+            <span id="header-stat-label">총 24문제</span>
+          </div>
+        </div>
+
+        <!-- Top Mode Tabs (Visible on Start / Study screens) -->
+        <div id="top-tabs" class="mt-4 flex gap-2 bg-slate-800/80 p-1 rounded-xl">
+          <button id="tab-quiz-btn" type="button"
+            class="flex-1 py-2 px-3 rounded-lg text-xs sm:text-sm font-bold bg-amber-400 text-slate-950 transition">
+            실전 모의고사
+          </button>
+          <button id="tab-study-btn" type="button"
+            class="flex-1 py-2 px-3 rounded-lg text-xs sm:text-sm font-bold text-slate-300 hover:text-white transition">
+            핵심 단권화 암기장
+          </button>
+        </div>
+
+        <!-- Progress bar (Visible during quiz & result) -->
+        <div id="progress-wrap" class="hidden mt-4">
+          <div class="flex items-center justify-between text-xs text-slate-300 mb-1.5">
+            <span id="progress-text">1 / 24 문제</span>
+            <div class="flex items-center gap-3">
+              <span id="timer-display" class="hidden font-mono text-amber-300">00:00</span>
+              <button id="home-btn" type="button" class="text-slate-300 hover:text-white underline underline-offset-2">
+                메뉴로
+              </button>
+            </div>
+          </div>
+          <div class="w-full h-2 bg-slate-800 rounded-full overflow-hidden">
+            <div id="progress-bar" class="h-full bg-amber-400 rounded-full transition-all duration-300" style="width: 4%;"></div>
+          </div>
+        </div>
+      </header>
+      <div class="h-1.5 bg-amber-400"></div>
+
+      <!-- START SCREEN -->
+      <section id="start-view" class="p-5 sm:p-7">
+        <!-- Personal Record Strip -->
+        <div id="record-strip" class="mb-5 rounded-2xl bg-slate-50 border border-slate-200 px-4 py-3 flex flex-wrap items-center justify-between gap-2 text-xs">
+          <div class="flex items-center gap-3 text-slate-700">
+            <span>최고 점수 <strong id="best-score-val" class="text-indigo-600">-</strong></span>
+            <span class="text-slate-300">|</span>
+            <span>최단 만점 <strong id="best-time-val" class="text-emerald-600">-</strong></span>
+            <span class="text-slate-300">|</span>
+            <span>누적 응시 <strong id="attempt-count-val" class="text-slate-900">0회</strong></span>
+          </div>
+          <button id="reset-record-btn" type="button" class="text-slate-400 hover:text-rose-600 underline underline-offset-2 font-medium">
+            기록 초기화
+          </button>
+        </div>
+
+        <div class="mb-5">
+          <h2 class="text-base sm:text-lg font-extrabold text-slate-900 mb-1">1. 풀이 방식 선택</h2>
+          <p class="text-xs sm:text-sm text-slate-500 mb-3">시험 직전엔 즉시 해설 모드로 빠르게 돌리고, 마지막에 실전 시험 모드로 점검하세요.</p>
+          <div class="grid grid-cols-2 gap-2.5">
+            <button id="mode-practice-btn" type="button"
+              class="mode-btn p-3.5 rounded-2xl border-2 border-indigo-600 bg-indigo-50 text-left transition">
+              <div class="text-sm font-extrabold text-indigo-900">즉시 채점 · 해설</div>
+              <div class="text-xs text-indigo-700 mt-0.5">한 문제씩 바로 정답·해설 확인</div>
+            </button>
+            <button id="mode-exam-btn" type="button"
+              class="mode-btn p-3.5 rounded-2xl border-2 border-slate-200 bg-white hover:border-slate-300 text-left transition">
+              <div class="text-sm font-extrabold text-slate-800">실전 시험 모드</div>
+              <div class="text-xs text-slate-500 mt-0.5">타이머 + 마지막에 100점 채점</div>
+            </button>
+          </div>
+        </div>
+
+        <!-- Shuffle Toggle -->
+        <div class="mb-5 flex items-center justify-between gap-3 rounded-2xl border border-slate-200 bg-white px-4 py-3">
+          <div>
+            <div class="text-sm font-bold text-slate-800">문제 · 선지 랜덤 섞기</div>
+            <div class="text-xs text-slate-500">번호 암기를 방지해 진짜 실력을 테스트합니다.</div>
+          </div>
+          <button id="shuffle-toggle-btn" type="button" role="switch" aria-checked="true"
+            class="relative inline-flex h-6 w-11 shrink-0 cursor-pointer rounded-full border-2 border-transparent bg-indigo-600 transition-colors">
+            <span id="shuffle-knob" class="pointer-events-none inline-block h-5 w-5 transform rounded-full bg-white shadow transition translate-x-5"></span>
+          </button>
+        </div>
+
+        <div class="mb-6">
+          <h2 class="text-base sm:text-lg font-extrabold text-slate-900 mb-1">2. 범위 선택</h2>
+          <p class="text-xs sm:text-sm text-slate-500 mb-3">학교 프린트(학습지 ②~⑪ + 어휘 21선) 전 범위가 그대로 반영되어 있습니다.</p>
+          <div id="unit-grid" class="grid grid-cols-1 sm:grid-cols-2 gap-2"></div>
+        </div>
+
+        <button id="start-quiz-btn" type="button"
+          class="w-full py-3.5 px-5 rounded-2xl bg-slate-900 hover:bg-slate-800 text-white font-extrabold text-base shadow-md transition">
+          실전 퀴즈 시작하기 →
+        </button>
+
+        <p class="mt-3 text-center text-xs text-slate-400">
+          PC 단축키: 숫자 <kbd class="px-1.5 py-0.5 rounded bg-slate-100 text-slate-600 font-mono">1</kbd>~<kbd class="px-1.5 py-0.5 rounded bg-slate-100 text-slate-600 font-mono">5</kbd> 선택 · <kbd class="px-1.5 py-0.5 rounded bg-slate-100 text-slate-600 font-mono">←</kbd><kbd class="px-1.5 py-0.5 rounded bg-slate-100 text-slate-600 font-mono">→</kbd> 이동
+        </p>
+      </section>
+
+      <!-- STUDY / FLASHCARD SCREEN -->
+      <section id="study-view" class="hidden p-5 sm:p-7">
+        <div class="mb-4">
+          <h2 class="text-base sm:text-lg font-extrabold text-slate-900 mb-1">3분 핵심 단권화 암기장</h2>
+          <p class="text-xs sm:text-sm text-slate-500">카드를 눌러 뜻·풀이순서·함정 포인트를 바로 확인하세요.</p>
+        </div>
+
+        <!-- Study Category Pills -->
+        <div id="study-cat-bar" class="flex flex-wrap gap-1.5 mb-4"></div>
+
+        <!-- Flashcard Interactive Box -->
+        <div id="flashcard-box" class="mb-5">
+          <button id="flashcard-btn" type="button"
+            class="flashcard-inner w-full min-h-[180px] rounded-2xl border-2 border-slate-200 bg-slate-50 hover:border-indigo-300 p-5 text-center flex flex-col items-center justify-center">
+            <span id="fc-badge" class="text-xs font-bold text-indigo-600 bg-indigo-50 px-2.5 py-0.5 rounded-full mb-2"></span>
+            <div id="fc-front" class="hanja text-2xl sm:text-3xl font-bold text-slate-900 mb-2"></div>
+            <div id="fc-hint" class="text-xs text-slate-400">탭하여 뜻 · 풀이순서 보기</div>
+            <div id="fc-back" class="hidden mt-3 pt-3 border-t border-slate-200 w-full text-sm text-slate-700 leading-relaxed"></div>
+          </button>
+          <div class="mt-3 flex items-center justify-between gap-2">
+            <button id="fc-prev-btn" type="button" class="px-4 py-2 rounded-xl border border-slate-200 text-xs sm:text-sm font-bold text-slate-700 hover:bg-slate-50">← 이전 카드</button>
+            <span id="fc-counter" class="text-xs font-bold text-slate-500">1 / 10</span>
+            <button id="fc-next-btn" type="button" class="px-4 py-2 rounded-xl bg-slate-900 text-xs sm:text-sm font-bold text-white hover:bg-slate-800">다음 카드 →</button>
+          </div>
+        </div>
+
+        <!-- Quick Cheat Reference List -->
+        <div class="rounded-2xl border border-slate-200 bg-white p-4">
+          <div class="text-xs font-extrabold text-slate-800 mb-2.5">선택 단원 전체 목록 한눈에 보기</div>
+          <div id="study-list" class="divide-y divide-slate-100 text-xs sm:text-sm"></div>
+        </div>
+      </section>
+
+      <!-- QUIZ SCREEN -->
+      <main id="quiz-view" class="hidden p-5 sm:p-7">
+        <!-- Quick Jump Dots -->
+        <div id="nav-dots" class="flex flex-wrap gap-1.5 mb-4"></div>
+
+        <!-- Category & Mode Tags -->
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+          <div class="flex items-center gap-2">
+            <span id="q-unit-badge" class="inline-block px-2.5 py-1 rounded-lg bg-indigo-50 text-indigo-700 text-xs font-bold"></span>
+            <span id="q-retry-badge" class="hidden inline-block px-2.5 py-1 rounded-lg bg-rose-50 text-rose-700 text-xs font-bold">오답 복습</span>
+          </div>
+          <span id="q-points-badge" class="text-xs font-semibold text-slate-400"></span>
+        </div>
+
+        <!-- Question -->
+        <h2 id="q-text" class="text-base sm:text-lg font-bold text-slate-900 leading-snug mb-3"></h2>
+
+        <!-- Stimulus Box -->
+        <div id="q-box" class="hidden mb-4 px-4 py-4 rounded-2xl bg-slate-50 border border-slate-200 text-center">
+          <div id="q-hanja" class="hanja text-xl sm:text-2xl font-bold text-slate-900 leading-relaxed"></div>
+          <div id="q-sub" class="text-xs sm:text-sm text-slate-600 mt-1.5 leading-relaxed"></div>
+        </div>
+
+        <!-- Options (5 choices) -->
+        <div id="options-list" class="space-y-2"></div>
+
+        <!-- Practice Feedback -->
+        <div id="feedback-box" class="hidden mt-4 rounded-2xl p-4 border text-sm leading-relaxed">
+          <div id="feedback-title" class="font-extrabold mb-1"></div>
+          <p id="feedback-explain" class="text-slate-700"></p>
+        </div>
+
+        <!-- Controls -->
+        <div class="mt-6 flex items-center justify-between gap-2">
+          <button id="prev-btn" type="button"
+            class="px-4 py-3 rounded-xl font-bold text-sm border border-slate-200 text-slate-700 hover:bg-slate-50 disabled:opacity-40 disabled:cursor-not-allowed transition">
+            ← 이전
+          </button>
+          <button id="next-btn" type="button"
+            class="flex-1 sm:flex-none px-6 py-3 rounded-xl font-bold text-sm bg-slate-900 text-white hover:bg-slate-800 disabled:bg-slate-200 disabled:text-slate-400 disabled:cursor-not-allowed transition">
+            다음 문제 →
+          </button>
+        </div>
+      </main>
+
+      <!-- RESULT SCREEN -->
+      <section id="result-view" class="hidden p-5 sm:p-7">
+        <div class="text-center mb-6">
+          <div class="text-xs font-bold text-amber-600 tracking-wider mb-1">채점 결과 리포트</div>
+          <div class="text-4xl font-extrabold text-slate-900">
+            <span id="final-hundred" class="text-indigo-600">100</span><span class="text-xl text-slate-400 font-bold">점</span>
+          </div>
+          <div id="final-raw" class="text-sm font-bold text-slate-700 mt-1">24 / 24 문제 정답</div>
+          <div id="final-time-badge" class="hidden inline-block mt-1.5 px-2.5 py-0.5 rounded-full bg-amber-50 text-amber-700 text-xs font-bold"></div>
+          <p id="final-msg" class="text-xs sm:text-sm text-slate-500 mt-2 max-w-md mx-auto"></p>
+        </div>
+
+        <!-- Unit Breakdown -->
+        <div class="bg-slate-50 rounded-2xl p-4 border border-slate-200 mb-5">
+          <div class="text-xs font-extrabold text-slate-700 mb-3">단원별 정답률</div>
+          <div id="unit-breakdown" class="space-y-2.5"></div>
+        </div>
+
+        <!-- Action Buttons -->
+        <div class="flex flex-col sm:flex-row gap-2.5 mb-3">
+          <button id="retry-wrong-btn" type="button"
+            class="hidden flex-1 py-3 px-4 rounded-xl bg-rose-600 hover:bg-rose-700 text-white font-bold text-sm transition">
+            틀린 문제만 다시 풀기 (<span id="wrong-count-span">0</span>문제)
+          </button>
+          <button id="share-result-btn" type="button"
+            class="flex-1 py-3 px-4 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-sm transition">
+            결과 복사하기
+          </button>
+          <button id="back-menu-btn" type="button"
+            class="flex-1 py-3 px-4 rounded-xl bg-slate-900 hover:bg-slate-800 text-white font-bold text-sm transition">
+            범위 선택으로 돌아가기
+          </button>
+        </div>
+        <div id="share-toast" class="hidden text-center text-xs font-bold text-emerald-700 bg-emerald-50 border border-emerald-200 rounded-xl py-2 mb-4">
+          클립보드에 결과가 복사되었습니다!
+        </div>
+
+        <!-- Filter tabs for review -->
+        <div class="flex items-center gap-2 mb-3 mt-4">
+          <button id="filter-all-btn" type="button" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-slate-900 text-white">전체 해설</button>
+          <button id="filter-wrong-btn" type="button" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-slate-100 text-slate-600 hover:bg-slate-200">오답만 보기</button>
+        </div>
+
+        <div id="review-list" class="space-y-3"></div>
+      </section>
+    </div>
+
+    <!-- Footer for GitHub Pages -->
+    <footer class="mt-4 text-center text-xs text-slate-400">
+      1학년 한문 2학기 기말고사 내신 대비 · 학습지 ②~⑪ 전 범위 수록
+    </footer>
+  </div>
+
+  <!-- Unanswered Confirm Modal (replaces browser confirm) -->
+  <div id="submit-modal" class="hidden fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-white rounded-3xl max-w-sm w-full p-6 shadow-2xl border border-slate-200">
+      <h3 class="text-base font-extrabold text-slate-900 mb-1.5">아직 안 푼 문제가 있어요</h3>
+      <p id="modal-desc" class="text-sm text-slate-600 mb-5"></p>
+      <div class="flex gap-2">
+        <button id="modal-cancel-btn" type="button" class="flex-1 py-2.5 rounded-xl border border-slate-200 text-sm font-bold text-slate-700 hover:bg-slate-50">
+          돌아가서 풀기
+        </button>
+        <button id="modal-confirm-btn" type="button" class="flex-1 py-2.5 rounded-xl bg-slate-900 text-sm font-bold text-white hover:bg-slate-800">
+          그냥 채점하기
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const STORAGE_KEY = "hanmun_naesin_final_stats_v2";
+
+    const UNITS = [
+      { id: "all", name: "전 범위 실전 모의고사", desc: "학습지 ②~⑪ + 어휘 21선 전체", count: 24 },
+      { id: "basic", name: "①~④ 기초 · 필순 · 짜임 · 부수", desc: "한자/한문, 필순 9원칙, 4원리, 변형 부수", count: 7 },
+      { id: "word", name: "⑤ 단어의 짜임 (5관계)", desc: "주술 · 수식 · 병렬 · 술목 · 술보", count: 4 },
+      { id: "idiom", name: "⑥~⑧ 필수 고사성어 24선", desc: "풀이 순서 · 속뜻 · 유래 함정", count: 5 },
+      { id: "passage", name: "⑨~⑩ 단문 (증자의 삼성 · 훈민정음)", desc: "독음 · 역순 풀이 · 허사 乎 · 지칭어", count: 5 },
+      { id: "vocab", name: "⑪ 핵심 한자어 21선", desc: "필수 21어휘 독음 · 뜻 · 문맥", count: 3 }
+    ];
+
+    const QUESTIONS = [
+      {
+        id: 1, unit: "basic", unitLabel: "① 한자와 한문",
+        question: "한자와 한문에 대한 설명으로 옳지 않은 것은?",
+        hanja: "漢字 · 漢文",
+        sub: "학습지 ② 핵심 개념",
+        options: [
+          "漢字는 '한나라 글자', 漢文은 '한나라 글'을 뜻한다.",
+          "학교 교과목 이름은 '한자시간'이 아니라 '한문시간'이 맞다.",
+          "한문을 배우면 원활한 언어생활에 도움이 된다.",
+          "한문을 배우면 한자 문화권 내 상호 이해와 교류를 증진할 수 있다.",
+          "한문 학습은 전통문화를 있는 그대로 보존하는 것만을 목표로 하며 창조적 계승과는 무관하다."
+        ],
+        answer: 4,
+        explain: "한문을 배워야 하는 이유는 원활한 언어생활, 전통문화의 창조적 계승·발전, 선인들의 삶과 지혜 이해 및 인성 함양, 한자 문화권 내 상호 이해와 교류 증진입니다."
+      },
+      {
+        id: 2, unit: "basic", unitLabel: "② 한자의 필순 9원칙",
+        question: "다음 한자와 적용되는 필순 원칙이 바르게 짝지어진 것은?",
+        hanja: "川 · 十 · 小 · 弔 · 近",
+        sub: "필순 9원칙 적용 확인",
+        options: [
+          "川 — 위에서 아래로 쓴다.",
+          "十 — 세로획을 먼저 쓰고 가로획을 나중에 쓴다.",
+          "小 — 좌우의 모양이 비슷할 때는 가운데를 먼저 쓴다.",
+          "弔 — 꿰뚫는 획을 가장 먼저 쓴다.",
+          "近 — 받침(辶)을 가장 먼저 쓴다."
+        ],
+        answer: 2,
+        explain: "小는 가운데를 먼저 씁니다. (川: 왼→오, 十: 가로→세로, 弔: 꿰뚫는 획 나중, 近: 받침 나중)"
+      },
+      {
+        id: 3, unit: "basic", unitLabel: "② 한자의 필순 9원칙",
+        question: "다음 중 '오른쪽 위의 점은 나중에 쓴다'와 '안쪽과 바깥쪽이 있을 때는 바깥쪽을 먼저 쓴다'에 해당하는 한자가 순서대로 짝지어진 것은?",
+        hanja: "三 · 人 · 同 · 犬 · 近",
+        sub: "필순 9원칙 대표 한자",
+        options: [
+          "犬 — 同",
+          "同 — 犬",
+          "人 — 同",
+          "犬 — 近",
+          "三 — 人"
+        ],
+        answer: 0,
+        explain: "犬은 '오른쪽 위의 점은 나중에 쓴다', 同은 '바깥쪽을 먼저 쓴다'의 대표 한자입니다. (三: 위→아래, 人: 삐침→파임)"
+      },
+      {
+        id: 4, unit: "basic", unitLabel: "③ 한자의 짜임 4원리",
+        question: "다음 한자 중 만들어진 원리가 나머지 넷과 다른 하나는?",
+        hanja: "尖 · 竝 · 鳴 · 休 · 訂",
+        sub: "회의(會意) vs 형성(形聲)",
+        options: [
+          "尖 (小 + 大 = 뾰족하다 첨)",
+          "竝 (立 + 立 = 나란하다 병)",
+          "鳴 (口 + 鳥 = 울다 명)",
+          "休 (人 + 木 = 쉬다 휴)",
+          "訂 (言 + 丁 = 바로잡다 정)"
+        ],
+        answer: 4,
+        explain: "尖·竝·鳴·休는 두 글자의 뜻을 합친 회의자(會意)이고, 訂(言 뜻 + 丁 음)은 형성자(形聲)입니다."
+      },
+      {
+        id: 5, unit: "basic", unitLabel: "③ 한자의 짜임 4원리",
+        question: "한자의 4가지 짜임 원리와 예시가 모두 바르게 연결된 것은?",
+        hanja: "象形 · 指事 · 會意 · 形聲",
+        sub: "학습지 ③ 대표 한자",
+        options: [
+          "상형(象形): 上, 下, 本, 末",
+          "지사(指事): 斤, 羽, 魚",
+          "형성(形聲): 洪(水+共), 泊(水+白), 銅(金+同), 問(口+門)",
+          "회의(會意): 訂, 洪, 林",
+          "지사(指事): 休, 鳴, 尖"
+        ],
+        answer: 2,
+        explain: "洪·泊·銅·問은 모두 뜻과 소리가 합쳐진 형성자입니다. 상형은 斤·羽·魚, 지사는 上·下·本·末, 회의는 尖·竝·鳴·休·林입니다."
+      },
+      {
+        id: 6, unit: "basic", unitLabel: "④ 부수(部首) 변형",
+        question: "다음 부수의 원래 모양과 변형 모양이 잘못 짝지어진 것은?",
+        hanja: "亻 · 刂 · 犭 · 氵 · 灬",
+        sub: "변형 부수 10선 확인",
+        options: [
+          "人 → 亻 (사람 인)",
+          "刀 → 刂 (칼 도)",
+          "犬 → 犭 (개 견)",
+          "心 → 氵 (마음 심)",
+          "火 → 灬 (불 화)"
+        ],
+        answer: 3,
+        explain: "氵는 水(물 수)의 변형이고, 心(마음 심)의 변형은 忄입니다."
+      },
+      {
+        id: 7, unit: "basic", unitLabel: "④ 부수(部首) 변형",
+        question: "다음 변형 부수 중 '신체 각부의 명칭'과 관련된 부수인 肉(고기 육)의 변형 모양으로 바른 것은?",
+        hanja: "扌 · 辶 · 艹 · 月 · 阝",
+        sub: "학습지 ④ 변형 부수",
+        options: [
+          "扌 (손 수)",
+          "辶 (쉬엄쉬엄가다 착)",
+          "艹 (풀 초)",
+          "月 (고기 육 — 육달월)",
+          "阝 (언덕 부)"
+        ],
+        answer: 3,
+        explain: "肉(고기 육)은 다른 한자와 결합할 때 月(육달월)로 변형되어 신체 각부의 명칭을 나타냅니다."
+      },
+      {
+        id: 8, unit: "word", unitLabel: "⑤ 단어의 짜임",
+        question: "다음 중 단어의 짜임이 '주술 관계(주어+서술어, 풀이순서 1-2)'가 아닌 것은?",
+        hanja: "日沒 · 骨折 · 品貴 · 鳥飛 · 高峯",
+        sub: "주술(~은/는/이/가 ~하다) 구분",
+        options: [
+          "日沒 (해가 가라앉다)",
+          "骨折 (뼈가 꺾이다)",
+          "品貴 (물건이 귀하다)",
+          "鳥飛 (새가 날다)",
+          "高峯 (높은 봉우리)"
+        ],
+        answer: 4,
+        explain: "高峯(높은 봉우리)은 수식어+피수식어의 '수식 관계'입니다. 나머지 넷은 모두 주술 관계입니다."
+      },
+      {
+        id: 9, unit: "word", unitLabel: "⑤ 단어의 짜임",
+        question: "다음 중 풀이 순서가 '2-1'인 단어들끼리만 바르게 묶인 것은?",
+        hanja: "讀書 · 歸家 · 鈍濁 · 昇降 · 問安 · 下山",
+        sub: "1-2(주술·수식·병렬) vs 2-1(술목·술보)",
+        options: [
+          "讀書, 鈍濁, 歸家",
+          "讀書, 歸家, 問安, 下山",
+          "昇降, 問安, 下山",
+          "鈍濁, 昇降, 讀書",
+          "歸家, 昇降, 鈍濁"
+        ],
+        answer: 1,
+        explain: "讀書(책을 읽다)·問安(편안함을 묻다)은 술목(2-1), 歸家(집에 돌아가다)·下山(산에서 내려오다)은 술보(2-1)입니다. 鈍濁·昇降은 병렬(1-2)입니다."
+      },
+      {
+        id: 10, unit: "word", unitLabel: "⑤ 단어의 짜임",
+        question: "다음 중 '술목 관계(~을/를 ~하다)'와 '술보 관계(~에/에게/이/가 ~하다)'의 구분으로 바른 것은?",
+        hanja: "冒險 · 遷都 · 沈水 · 登校 · 難成",
+        sub: "술목 vs 술보 구별하기",
+        options: [
+          "술목: 冒險, 遷都 / 술보: 沈水, 登校, 難成",
+          "술목: 冒險, 沈水 / 술보: 遷都, 登校, 難成",
+          "술목: 登校, 難成 / 술보: 冒險, 遷都, 沈水",
+          "술목: 冒險, 遷都, 登校 / 술보: 沈水, 難成",
+          "술목: 沈水, 登校 / 술보: 冒險, 遷都, 難成"
+        ],
+        answer: 0,
+        explain: "冒險(위험을 무릅쓰다)·遷都(도읍을 옮기다)는 목적어(~을/를)가 오는 술목 관계이고, 沈水(물에 잠기다)·登校(학교에 가다)·難成(이루기가 어렵다)은 보어가 오는 술보 관계입니다."
+      },
+      {
+        id: 11, unit: "word", unitLabel: "⑤ 단어의 짜임",
+        question: "다음 단어와 그 풀이가 잘못 연결된 것은?",
+        hanja: "潤身 · 問禮 · 多情 · 鈍濁 · 清雲",
+        sub: "학습지 ⑤·⑥ 단어 풀이",
+        options: [
+          "潤身 — 몸을 윤택하게 하다 (술목)",
+          "問禮 — 예를 묻다 (술목)",
+          "多情 — 사랑이 많다 (술보)",
+          "鈍濁 — 둔하고 탁하다 (병렬)",
+          "清雲 — 구름이 맑다 (주술)"
+        ],
+        answer: 4,
+        explain: "清雲은 '맑은 구름'으로 수식 관계(1-2)입니다. (주술 관계 아님)"
+      },
+      {
+        id: 12, unit: "idiom", unitLabel: "⑥ 고사성어 1 (⑦)",
+        question: "다음 고사성어와 풀이 순서(학교 프린트 기준)가 잘못 짝지어진 것은?",
+        hanja: "登龍門 · 捲土重來 · 錦上添花 · 風樹之歎",
+        sub: "학습지 ⑦ 성어 풀이 순서",
+        options: [
+          "登龍門 — 3-1-2 (용문에 오르다)",
+          "捲土重來 — 2-1-3-4 (땅을 말아 일으킬 기세로 또다시 오다)",
+          "錦上添花 — 1-2-4-3 (비단 위에 꽃을 더하다)",
+          "風樹之歎 — 1-2-3-4 (바람과 나무의 탄식)",
+          "蛇足 — 2-1 (뱀의 발)"
+        ],
+        answer: 4,
+        explain: "蛇足(사족)은 수식 관계로 '뱀의 발'이므로 풀이 순서가 1-2입니다."
+      },
+      {
+        id: 13, unit: "idiom", unitLabel: "⑦ 고사성어 2 (⑧)",
+        question: "다음 설명에 해당하는 고사성어로 바른 것은?",
+        hanja: "진나라 조고가 사슴을 가리켜 말이라 우긴 고사",
+        sub: "사실이 아닌 것을 사실로 만들어 윗사람을 농락하고 권세를 휘두름",
+        options: [
+          "脣亡齒寒 (순망치한)",
+          "指鹿爲馬 (지록위마)",
+          "背水陣 (배수진)",
+          "四面楚歌 (사면초가)",
+          "錦衣夜行 (금의야행)"
+        ],
+        answer: 1,
+        explain: "指鹿爲馬(지록위마, 2-1-4-3)는 '사슴을 가리켜 말이라 하다'라는 뜻으로, 진나라 조고의 고사에서 유래했습니다."
+      },
+      {
+        id: 14, unit: "idiom", unitLabel: "⑦ 고사성어 2 (⑧)",
+        question: "다음 중 성어와 속뜻의 연결이 바르지 않은 것은?",
+        hanja: "白眉 · 完璧 · 咸興差使 · 錦衣夜行 · 四面楚歌",
+        sub: "학습지 ⑧ 성어 속뜻",
+        options: [
+          "白眉 — 여럿 중에 가장 뛰어난 사람이나 물건",
+          "完璧 — 결함이 없이 완전함",
+          "咸興差使 — 한 번 간 사람이 돌아오지 않거나 소식이 없음",
+          "錦衣夜行 — 잘되어도 남이 알아주지 않아 아무 보람 없는 행동",
+          "四面楚歌 — 좋은 일에 또 좋은 일이 더해짐"
+        ],
+        answer: 4,
+        explain: "四面楚歌(사면초가)는 '적에게 둘러싸이거나 누구의 도움도 받을 수 없는 고립 상태'를 뜻합니다. '좋은 일에 또 좋은 일이 더해짐'은 錦上添花(금상첨화)입니다."
+      },
+      {
+        id: 15, unit: "idiom", unitLabel: "⑧ 고사성어 3 (⑨)",
+        question: "다음 고사성어 중 풀이 순서가 '1-4-2-3'인 것은?",
+        hanja: "守株待兎 · 愚公移山 · 狐假虎威 · 刻舟求劍 · 大器晩成",
+        sub: "풀이 순서 킬러 문항",
+        options: [
+          "守株待兎 (그루터기를 지켜 토끼를 기다리다)",
+          "愚公移山 (우공이 산을 옮기다)",
+          "狐假虎威 (여우가 호랑이의 위엄을 빌리다)",
+          "刻舟求劍 (배에 새겨 칼을 구하다)",
+          "大器晩成 (큰 그릇은 늦게 이루어진다)"
+        ],
+        answer: 2,
+        explain: "狐(1: 여우) 虎(2: 호랑이) 威(3: 위엄) 假(4: 빌리다) → 狐假虎威는 1-4-2-3입니다. (守株待兎·刻舟求劍: 2-1-4-3, 愚公移山: 1-2-4-3, 大器晩成: 1-2-3-4)"
+      },
+      {
+        id: 16, unit: "idiom", unitLabel: "⑧ 고사성어 3 (⑨)",
+        question: "다음 중 유래와 속뜻이 바르게 연결되지 않은 것은?",
+        hanja: "助長 · 胡蝶夢 · 塞翁之馬 · 守株待兎 · 刻舟求劍",
+        sub: "학습지 ⑨ 성어 유래",
+        options: [
+          "助長 — 송나라 농부가 벼를 빨리 키우려 뽑았다가 말라 죽임 → 바람직하지 않은 일을 더 심해지도록 부추김",
+          "胡蝶夢 — 장자가 꿈에 나비가 된 이야기 → 현실과 꿈의 구별이 안 됨, 인생의 덧없음",
+          "塞翁之馬 — 변방 노인의 말 이야기 → 인생의 길흉화복은 늘 바뀌어 변화가 많음",
+          "守株待兎 — 나무에 부딪혀 죽은 토끼를 기다린 농부 → 고지식하고 융통성이 없어 구습과 전례만 고집함",
+          "刻舟求劍 — 칼을 갈아 원수를 갚은 이야기 → 어떤 일이든 끊임없이 노력하면 반드시 이루어짐"
+        ],
+        answer: 4,
+        explain: "刻舟求劍(각주구검)은 배에서 칼을 떨어뜨리고 뱃전에 표시한 어리석음(판단력이 둔해 융통성이 없음)을 뜻합니다. 끊임없는 노력으로 이루는 것은 愚公移山(우공이산)입니다."
+      },
+      {
+        id: 17, unit: "passage", unitLabel: "⑨ 증자의 삼성 (⑩)",
+        question: "다음 문장의 독음, 풀이 순서, '省'의 훈·음이 모두 바른 것은?",
+        hanja: "吾日三省吾身",
+        sub: "증자의 삼성 1문장",
+        options: [
+          "오일삼생오신 / 1-2, 3-4, 5-6 / 덜다 생",
+          "오일삼성오신 / 1-2, 5-6, 3-4 / 살피다 성",
+          "오일삼성오신 / 1-2, 3-4, 5-6 / 살피다 성",
+          "오일삼생오신 / 1-2, 5-6, 3-4 / 살피다 생",
+          "오월삼성오신 / 1-2, 5-6, 3-4 / 살피다 성"
+        ],
+        answer: 1,
+        explain: "吾日(1-2) / 三省(5-6) / 吾身(3-4) — '오일삼성오신', 省은 '살피다 성'입니다."
+      },
+      {
+        id: 18, unit: "passage", unitLabel: "⑨ 증자의 삼성 (⑩)",
+        question: "증자의 삼성 나머지 세 문장에 대한 설명으로 옳지 않은 것은?",
+        hanja: "爲人謀而不忠乎 · 與朋友交而不信乎 · 傳不習乎",
+        sub: "학습지 ⑩ 핵심 어휘·풀이",
+        options: [
+          "'爲人謀而不忠乎'의 풀이 순서는 (2-1-3-4, 6-5-7)이다.",
+          "'爲人謀'의 爲는 '위하다', 人은 '타인(남)'을 뜻한다.",
+          "'與朋友交而不信乎'의 與는 '더불어'를 뜻하며 풀이 순서는 (3-1-2, 4-5, 7-6-8)이다.",
+          "'傳不習乎'의 傳은 '전해 받다', 풀이 순서는 (1, 3-2-4)이다.",
+          "세 문장 끝의 乎는 모두 '~와(과)'라는 비교의 뜻을 나타낸다."
+        ],
+        answer: 4,
+        explain: "증자의 삼성에서 문장 끝 '乎'는 모두 '~가?'라는 의문 종결사입니다. '~와(과)'는 훈민정음 서문 '異乎中國'의 乎입니다."
+      },
+      {
+        id: 19, unit: "passage", unitLabel: "⑩ 훈민정음 서문 (⑪)",
+        question: "다음 구절에서 '異乎中國'의 풀이 순서와 '國·乎'의 풀이가 바르게 짝지어진 것은?",
+        hanja: "國之語音 異乎中國",
+        sub: "1-2-3-4: 國之語音",
+        options: [
+          "8-7-5-6 / 國: 조선 / 乎: ~와(과)",
+          "5-6-7-8 / 國: 조선 / 乎: ~와(과)",
+          "8-7-6-5 / 國: 중국 / 乎: ~가?",
+          "8-7-5-6 / 國: 조선 / 乎: ~가?",
+          "7-8-5-6 / 國: 중국 / 乎: ~에"
+        ],
+        answer: 0,
+        explain: "中(5) 國(6) 乎(7: ~과) 異(8: 다르다)이므로 풀이 순서는 8-7-5-6이며, 國은 조선, 乎는 ~와(과)입니다."
+      },
+      {
+        id: 20, unit: "passage", unitLabel: "⑩ 훈민정음 서문 (⑪)",
+        question: "훈민정음 서문 중 다음 두 문장에 대한 설명으로 옳은 것은?",
+        hanja: "與文字 不相流通 · 故 愚民 有所欲言",
+        sub: "학습지 ⑪ 2~3문장",
+        options: [
+          "文字는 새로 만든 '한글'을 가리킨다.",
+          "不相流通은 '부상유통'으로 읽는다.",
+          "愚民은 '한자를 모르는 일반 백성'을 가리킨다.",
+          "有所欲言의 풀이 순서는 4-5-6-7이다.",
+          "與文字의 與는 '주다'라는 뜻으로 쓰였다."
+        ],
+        answer: 2,
+        explain: "愚民은 '한자를 모르는 일반 백성'을 가리킵니다. (文字=한자, 不相流通=불상유통, 有所欲言=7-6-5-4, 與=더불어)"
+      },
+      {
+        id: 21, unit: "passage", unitLabel: "⑩ 훈민정음 서문 (⑪)",
+        question: "다음 문장의 독음과 '不得伸其情者'의 풀이 순서로 모두 바른 것은?",
+        hanja: "而終 不得伸其情者 多矣",
+        sub: "1-2: 而終, 9-10: 多矣",
+        options: [
+          "이종 불득신기정자 다의 / 7-6-5-3-4-8",
+          "이종 부득신기정자 다의 / 7-6-5-3-4-8",
+          "이종 부득신기정자 다의 / 6-7-5-3-4-8",
+          "이종 부득신기정자 다의 / 7-6-3-4-5-8",
+          "이종 불득신기정자 다의 / 6-7-5-3-4-8"
+        ],
+        answer: 1,
+        explain: "'不' 뒤에 ㄷ·ㅈ 음이 오면 '부'로 읽으므로 不得은 '부득'입니다. 풀이 순서는 其(3) 情(4) 伸(5) 得(6) 不(7) 者(8) → (7-6-5-3-4-8)입니다."
+      },
+      {
+        id: 22, unit: "vocab", unitLabel: "⑪ 핵심 어휘 21선",
+        question: "다음 한자어의 독음과 뜻이 바르게 연결되지 않은 것은?",
+        hanja: "惰性 · 壓卷 · 膾炙 · 焦眉 · 反芻",
+        sub: "필수 어휘 21선 독음·뜻",
+        options: [
+          "惰性(타성) — 오래되어 굳어진 좋지 않은 버릇",
+          "壓卷(압권) — 여럿 가운데 가장 뛰어난 것",
+          "膾炙(회자) — 칭찬을 받으며 사람의 입에 자주 오르내림",
+          "焦眉(초미) — 눈썹이 타듯 매우 급함",
+          "反芻(반추) — 어떤 일에 전문적인 지식이 없는 사람"
+        ],
+        answer: 4,
+        explain: "反芻(반추)는 '어떤 일을 되풀이하여 음미하거나 생각하다'라는 뜻입니다. '전문적인 지식이 없는 사람'은 門外漢(문외한)입니다."
+      },
+      {
+        id: 23, unit: "vocab", unitLabel: "⑪ 핵심 어휘 21선",
+        question: "다음 빈칸에 들어갈 한자어로 가장 알맞은 것은?",
+        hanja: "전염병이나 못된 세력 따위가 걷잡을 수 없이 퍼지다",
+        sub: "예문: 한때 유행하던 독감이 전국적으로 (　　)하고 있다.",
+        options: [
+          "角逐 (각축)",
+          "比肩 (비견)",
+          "振作 (진작)",
+          "猖獗 (창궐)",
+          "逼眞 (핍진)"
+        ],
+        answer: 3,
+        explain: "猖獗(창궐)은 '전염병이나 못된 세력 따위가 걷잡을 수 없이 퍼지다'라는 뜻입니다. (角逐: 다투며 덤벼듦, 比肩: 어깨를 견줌, 振作: 떨쳐 일으킴, 逼眞: 실물과 아주 비슷함)"
+      },
+      {
+        id: 24, unit: "vocab", unitLabel: "⑪ 핵심 어휘 21선",
+        question: "다음 중 한자어와 그 풀이가 바르게 연결된 것은?",
+        hanja: "甘受 · 固辭 · 無聊 · 鼓舞的 · 懷疑的",
+        sub: "어휘 21선 후반부 핵심",
+        options: [
+          "甘受(감수) — 제의나 권유 따위를 굳이 사양하다",
+          "固辭(고사) — 책망이나 괴로움 따위를 달갑게 받아들이다",
+          "無聊(무료) — 내용이나 뜻을 분명하게 드러내 보이다",
+          "鼓舞的(고무적) — 힘내도록 격려하여 용기를 북돋우는 것",
+          "懷疑的(회의적) — 어떤 일을 좋은 방향으로 이끌어 가려는 것"
+        ],
+        answer: 3,
+        explain: "鼓舞的(고무적)은 용기를 북돋우는 것입니다. (甘受: 달갑게 받아들임, 固辭: 굳이 사양함, 無聊: 심심하고 지루함, 懷疑的: 의심을 품는 것)"
+      }
+    ];
+
+    // Study / Flashcard data grounded 100% in official teacher packet
+    const STUDY_CATEGORIES = [
+      { id: "passage", label: "단문 ⑩·⑪" },
+      { id: "idiom", label: "성어 24선 함정" },
+      { id: "word", label: "단어의 짜임" },
+      { id: "basic", label: "필순·4원리·부수" },
+      { id: "vocab", label: "핵심 어휘 21선" }
+    ];
+
+    const STUDY_CARDS = {
+      passage: [
+        { badge: "증자의 삼성 ①", front: "吾日 / 三省 / 吾身", back: "독음: 오일 삼성 오신 (省: 살피다 성) | 순서: 1-2, 5-6, 3-4 | 풀이: 나는 날마다 나 자신을 세 가지로 살피니" },
+        { badge: "증자의 삼성 ②", front: "爲人謀而 / 不忠乎", back: "독음: 위인모이 불충호 | 순서: 2-1-3-4, 6-5-7 | 爲(위하다), 人(타인), 乎(~가? 의문)" },
+        { badge: "증자의 삼성 ③", front: "與朋友 / 交而 / 不信乎", back: "독음: 여붕우 교이 불신호 | 순서: 3-1-2, 4-5, 7-6-8 | 與(더불어), 乎(~가? 의문)" },
+        { badge: "증자의 삼성 ④", front: "傳 / 不習乎", back: "독음: 전 불습호 | 순서: 1, 3-2-4 | 傳(전해 받다), 習(익히다), 乎(~가? 의문)" },
+        { badge: "훈민정음 ①", front: "國之語音 異乎中國", back: "독음: 국지어음 이호중국 | 순서: 1-2-3-4, 8-7-5-6 | 國(조선), 之(~의), 乎(~와/과)" },
+        { badge: "훈민정음 ②", front: "與文字 不相流通", back: "독음: 여문자 불상유통 | 순서: 3-1-2, 7-4-5-6 | 與(더불어), 文字(한자)" },
+        { badge: "훈민정음 ③", front: "故 愚民 有所欲言", back: "독음: 고 우민 유소욕언 | 순서: 1, 2-3, 7-6-5-4 | 愚民(한자를 모르는 일반 백성)" },
+        { badge: "훈민정음 ④", front: "而終 不得伸其情者 多矣", back: "독음: 이종 부득신기정자 다의 (不+ㄷ/ㅈ→부!) | 순서: 1-2, 7-6-5-3-4-8, 9-10" }
+      ],
+      idiom: [
+        { badge: "풀이순서 3-1-2", front: "登龍門 (등용문)", back: "용문에 오르다 → 입신출세의 관문" },
+        { badge: "풀이순서 2-1-3-4", front: "捲土重來 (권토중래)", back: "땅을 말아 일으킬 기세로 또다시 오다 → 실패 후 힘을 회복해 다시 쳐들어옴" },
+        { badge: "풀이순서 1-2-4-3", front: "錦上添花 · 愚公移山", back: "錦上添花(비단 위에 꽃을 더함) · 愚公移山(우공이 산을 옮김) 둘 다 1-2-4-3!" },
+        { badge: "풀이순서 2-1-4-3", front: "指鹿爲馬 · 守株待兎 · 刻舟求劍", back: "술목/술보 2쌍 결합 → 모두 2-1-4-3! (조고 / 토끼 농부 / 뱃전 칼 표시)" },
+        { badge: "풀이순서 1-4-2-3", front: "狐假虎威 (호가호위)", back: "여우가 호랑이의 위엄을 빌리다 → 남의 권세를 빌려 위세를 부림 (유일한 1-4-2-3!)" },
+        { badge: "풀이순서 1-2-3-4", front: "咸興差使 · 大器晩成 · 風樹之歎", back: "프린트 기준 모두 1-2-3-4! (함흥차사 / 대기만성 / 풍수지탄)" }
+      ],
+      word: [
+        { badge: "주술 (1-2)", front: "日沒 · 骨折 · 國立 · 月出 · 品貴 · 鳥飛", back: "주어 + 서술어 (~은/는/이/가 ~하다)" },
+        { badge: "수식 (1-2)", front: "高峯 · 流星 · 清雲 · 四季", back: "수식어 + 피수식어 (~의, ~하는)" },
+        { badge: "병렬 (1-2)", front: "鈍濁 · 昇降 · 因果 · 手足 · 父母", back: "같은 성분 나란히 (~와/과, ~하고)" },
+        { badge: "술목 (2-1)", front: "冒險 · 問安 · 遷都 · 讀書 · 受賞 · 潤身 · 問禮", back: "서술어 + 목적어 (~을/를 ~하다)" },
+        { badge: "술보 (2-1)", front: "沈水 · 歸家 · 多情 · 下山 · 登校 · 難成", back: "서술어 + 보어 (~에/에게/이/가 ~하다)" }
+      ],
+      basic: [
+        { badge: "필순 9원칙", front: "川 · 三 · 十 · 人 · 小 · 同 · 弔 · 犬 · 近", back: "왼→오 / 위→아래 / 가로→세로 / 삐침→파임 / 가운데 먼저 / 바깥 먼저 / 꿰뚫는 획 나중 / 오른쪽 위 점 나중 / 받침 나중" },
+        { badge: "4원리 (상형·지사)", front: "상형: 斤·羽·魚 / 지사: 上·下·本·末", back: "상형은 구체적 사물 모양, 지사는 추상적 뜻을 점·선으로 표현" },
+        { badge: "4원리 (회의·형성)", front: "회의: 尖·竝·鳴·休·林 / 형성: 訂·洪·泊·銅·問", back: "회의는 뜻+뜻 결합, 형성은 뜻+소리 결합" },
+        { badge: "변형 부수 10선", front: "人亻 刀刂 犬犭 水氵 手扌 辵辶 心忄 艸艹 肉月 火灬", back: "水→氵 vs 心→忄, 肉→月(육달월) 구분 필수!" }
+      ],
+      vocab: [
+        { badge: "어휘 1~7", front: "惰性 · 門外漢 · 時體말 · 壓卷 · 角逐 · 前轍 · 膾炙", back: "타성(굳어진 버릇) / 문외한(비전문가) / 시쳇말(유행어) / 압권(가장 뛰어남) / 각축(다투며 덤빔) / 전철(앞선 그릇된 자취) / 회자(입에 오르내림)" },
+        { badge: "어휘 8~14", front: "焦眉 · 十分 · 比肩 · 振作 · 逼眞 · 甘受 · 固辭", back: "초미(매우 급함) / 십분(아주 충분히) / 비견(어깨를 견줌) / 진작(떨쳐 일으킴) / 핍진(실물과 아주 비슷) / 감수(달갑게 받음) / 고사(굳이 사양)" },
+        { badge: "어휘 15~21", front: "反芻 · 無聊 · 建設的 · 鼓舞的 · 懷疑的 · 明示的 · 猖獗", back: "반추(되풀이 음미) / 무료(심심·지루) / 건설적(좋은 방향) / 고무적(용기 북돋움) / 회의적(의심 품음) / 명시적(분명히 드러냄) / 창궐(걷잡을 수 없이 퍼짐)" }
+      ]
+    };
+
+    // State
+    let currentTab = "quiz"; // "quiz" | "study"
+    let selectedMode = "practice"; // "practice" | "exam"
+    let selectedUnit = "all";
+    let shuffleEnabled = true;
+    let activeQuestions = [];
+    let currentIndex = 0;
+    let userAnswers = [];
+    let isRetryMode = false;
+    let timerInterval = null;
+    let elapsedSeconds = 0;
+    let reviewFilter = "all";
+    let lastResultSummary = "";
+
+    // Study state
+    let studyCat = "passage";
+    let fcIndex = 0;
+    let fcFlipped = false;
+
+    // DOM refs
+    const topTabs = document.getElementById("top-tabs");
+    const tabQuizBtn = document.getElementById("tab-quiz-btn");
+    const tabStudyBtn = document.getElementById("tab-study-btn");
+    const startView = document.getElementById("start-view");
+    const studyView = document.getElementById("study-view");
+    const quizView = document.getElementById("quiz-view");
+    const resultView = document.getElementById("result-view");
+    const progressWrap = document.getElementById("progress-wrap");
+    const progressText = document.getElementById("progress-text");
+    const progressBar = document.getElementById("progress-bar");
+    const headerStatLabel = document.getElementById("header-stat-label");
+    const timerDisplay = document.getElementById("timer-display");
+    const homeBtn = document.getElementById("home-btn");
+
+    const bestScoreVal = document.getElementById("best-score-val");
+    const bestTimeVal = document.getElementById("best-time-val");
+    const attemptCountVal = document.getElementById("attempt-count-val");
+    const resetRecordBtn = document.getElementById("reset-record-btn");
+
+    const modePracticeBtn = document.getElementById("mode-practice-btn");
+    const modeExamBtn = document.getElementById("mode-exam-btn");
+    const shuffleToggleBtn = document.getElementById("shuffle-toggle-btn");
+    const shuffleKnob = document.getElementById("shuffle-knob");
+    const unitGrid = document.getElementById("unit-grid");
+    const startQuizBtn = document.getElementById("start-quiz-btn");
+
+    const studyCatBar = document.getElementById("study-cat-bar");
+    const flashcardBtn = document.getElementById("flashcard-btn");
+    const fcBadge = document.getElementById("fc-badge");
+    const fcFront = document.getElementById("fc-front");
+    const fcHint = document.getElementById("fc-hint");
+    const fcBack = document.getElementById("fc-back");
+    const fcPrevBtn = document.getElementById("fc-prev-btn");
+    const fcNextBtn = document.getElementById("fc-next-btn");
+    const fcCounter = document.getElementById("fc-counter");
+    const studyList = document.getElementById("study-list");
+
+    const navDots = document.getElementById("nav-dots");
+    const qUnitBadge = document.getElementById("q-unit-badge");
+    const qRetryBadge = document.getElementById("q-retry-badge");
+    const qPointsBadge = document.getElementById("q-points-badge");
+    const qText = document.getElementById("q-text");
+    const qBox = document.getElementById("q-box");
+    const qHanja = document.getElementById("q-hanja");
+    const qSub = document.getElementById("q-sub");
+    const optionsList = document.getElementById("options-list");
+    const feedbackBox = document.getElementById("feedback-box");
+    const feedbackTitle = document.getElementById("feedback-title");
+    const feedbackExplain = document.getElementById("feedback-explain");
+    const prevBtn = document.getElementById("prev-btn");
+    const nextBtn = document.getElementById("next-btn");
+
+    const finalHundred = document.getElementById("final-hundred");
+    const finalRaw = document.getElementById("final-raw");
+    const finalTimeBadge = document.getElementById("final-time-badge");
+    const finalMsg = document.getElementById("final-msg");
+    const unitBreakdown = document.getElementById("unit-breakdown");
+    const retryWrongBtn = document.getElementById("retry-wrong-btn");
+    const wrongCountSpan = document.getElementById("wrong-count-span");
+    const shareResultBtn = document.getElementById("share-result-btn");
+    const shareToast = document.getElementById("share-toast");
+    const backMenuBtn = document.getElementById("back-menu-btn");
+    const filterAllBtn = document.getElementById("filter-all-btn");
+    const filterWrongBtn = document.getElementById("filter-wrong-btn");
+    const reviewList = document.getElementById("review-list");
+
+    const submitModal = document.getElementById("submit-modal");
+    const modalDesc = document.getElementById("modal-desc");
+    const modalCancelBtn = document.getElementById("modal-cancel-btn");
+    const modalConfirmBtn = document.getElementById("modal-confirm-btn");
+
+    const CIRCLED = ["①", "②", "③", "④", "⑤"];
+
+    // Storage helpers
+    function loadStats() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return { bestScore: null, bestPerfectTime: null, attempts: 0 };
+        return JSON.parse(raw);
+      } catch (e) {
+        return { bestScore: null, bestPerfectTime: null, attempts: 0 };
+      }
+    }
+
+    function saveStats(stats) {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(stats));
+      } catch (e) {
+        // Ignore storage errors in restricted environments
+      }
+    }
+
+    function formatTime(sec) {
+      const m = String(Math.floor(sec / 60)).padStart(2, "0");
+      const s = String(sec % 60).padStart(2, "0");
+      return `${m}:${s}`;
+    }
+
+    function renderRecordStrip() {
+      const st = loadStats();
+      bestScoreVal.textContent = st.bestScore !== null ? `${st.bestScore}점` : "-";
+      bestTimeVal.textContent = st.bestPerfectTime !== null ? formatTime(st.bestPerfectTime) : "-";
+      attemptCountVal.textContent = `${st.attempts}회`;
+    }
+
+    function shuffleArray(arr) {
+      const copy = [...arr];
+      for (let i = copy.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [copy[i], copy[j]] = [copy[j], copy[i]];
+      }
+      return copy;
+    }
+
+    function prepareQuestions(list, doShuffle) {
+      const base = doShuffle ? shuffleArray(list) : list.map((q) => ({ ...q }));
+      return base.map((q) => {
+        if (!doShuffle) return { ...q, options: [...q.options] };
+        const indexed = q.options.map((text, idx) => ({ text, isAns: idx === q.answer }));
+        const mixed = shuffleArray(indexed);
+        return {
+          ...q,
+          options: mixed.map((item) => item.text),
+          answer: mixed.findIndex((item) => item.isAns)
+        };
+      });
+    }
+
+    function stopTimer() {
+      if (timerInterval) {
+        clearInterval(timerInterval);
+        timerInterval = null;
+      }
+    }
+
+    function startTimer() {
+      stopTimer();
+      elapsedSeconds = 0;
+      timerDisplay.textContent = "00:00";
+      timerDisplay.classList.remove("hidden");
+      timerInterval = setInterval(() => {
+        elapsedSeconds++;
+        timerDisplay.textContent = formatTime(elapsedSeconds);
+      }, 1000);
+    }
+
+    function switchTopTab(tab) {
+      currentTab = tab;
+      if (tab === "quiz") {
+        tabQuizBtn.className = "flex-1 py-2 px-3 rounded-lg text-xs sm:text-sm font-bold bg-amber-400 text-slate-950 transition";
+        tabStudyBtn.className = "flex-1 py-2 px-3 rounded-lg text-xs sm:text-sm font-bold text-slate-300 hover:text-white transition";
+        startView.classList.remove("hidden");
+        studyView.classList.add("hidden");
+      } else {
+        tabStudyBtn.className = "flex-1 py-2 px-3 rounded-lg text-xs sm:text-sm font-bold bg-amber-400 text-slate-950 transition";
+        tabQuizBtn.className = "flex-1 py-2 px-3 rounded-lg text-xs sm:text-sm font-bold text-slate-300 hover:text-white transition";
+        startView.classList.add("hidden");
+        studyView.classList.remove("hidden");
+        renderStudyView();
+      }
+    }
+
+    function renderStudyView() {
+      studyCatBar.innerHTML = "";
+      STUDY_CATEGORIES.forEach((cat) => {
+        const active = cat.id === studyCat;
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = active
+          ? "px-3 py-1.5 rounded-full text-xs font-bold bg-slate-900 text-white transition"
+          : "px-3 py-1.5 rounded-full text-xs font-bold bg-slate-100 text-slate-600 hover:bg-slate-200 transition";
+        btn.textContent = cat.label;
+        btn.addEventListener("click", () => {
+          studyCat = cat.id;
+          fcIndex = 0;
+          fcFlipped = false;
+          renderStudyView();
+        });
+        studyCatBar.appendChild(btn);
+      });
+
+      const cards = STUDY_CARDS[studyCat] || [];
+      const card = cards[fcIndex] || cards[0];
+      if (card) {
+        fcBadge.textContent = card.badge;
+        fcFront.textContent = card.front;
+        fcBack.textContent = card.back;
+        fcBack.classList.toggle("hidden", !fcFlipped);
+        fcHint.classList.toggle("hidden", fcFlipped);
+        fcCounter.textContent = `${fcIndex + 1} / ${cards.length}`;
+      }
+
+      studyList.innerHTML = "";
+      cards.forEach((c, i) => {
+        const row = document.createElement("div");
+        row.className = "py-2.5 cursor-pointer hover:bg-slate-50 px-2 rounded-lg transition";
+        row.innerHTML = `
+          <div class="flex items-center justify-between gap-2 mb-0.5">
+            <span class="hanja font-bold text-slate-900">${c.front}</span>
+            <span class="shrink-0 text-[11px] font-semibold text-indigo-600">${c.badge}</span>
+          </div>
+          <div class="text-xs text-slate-600 leading-relaxed">${c.back}</div>
+        `;
+        row.addEventListener("click", () => {
+          fcIndex = i;
+          fcFlipped = true;
+          renderStudyView();
+        });
+        studyList.appendChild(row);
+      });
+    }
+
+    function renderModeButtons() {
+      if (selectedMode === "practice") {
+        modePracticeBtn.className = "mode-btn p-3.5 rounded-2xl border-2 border-indigo-600 bg-indigo-50 text-left transition";
+        modePracticeBtn.querySelector("div:first-child").className = "text-sm font-extrabold text-indigo-900";
+        modePracticeBtn.querySelector("div:last-child").className = "text-xs text-indigo-700 mt-0.5";
+
+        modeExamBtn.className = "mode-btn p-3.5 rounded-2xl border-2 border-slate-200 bg-white hover:border-slate-300 text-left transition";
+        modeExamBtn.querySelector("div:first-child").className = "text-sm font-extrabold text-slate-800";
+        modeExamBtn.querySelector("div:last-child").className = "text-xs text-slate-500 mt-0.5";
+      } else {
+        modeExamBtn.className = "mode-btn p-3.5 rounded-2xl border-2 border-indigo-600 bg-indigo-50 text-left transition";
+        modeExamBtn.querySelector("div:first-child").className = "text-sm font-extrabold text-indigo-900";
+        modeExamBtn.querySelector("div:last-child").className = "text-xs text-indigo-700 mt-0.5";
+
+        modePracticeBtn.className = "mode-btn p-3.5 rounded-2xl border-2 border-slate-200 bg-white hover:border-slate-300 text-left transition";
+        modePracticeBtn.querySelector("div:first-child").className = "text-sm font-extrabold text-slate-800";
+        modePracticeBtn.querySelector("div:last-child").className = "text-xs text-slate-500 mt-0.5";
+      }
+    }
+
+    function renderShuffleToggle() {
+      shuffleToggleBtn.setAttribute("aria-checked", String(shuffleEnabled));
+      if (shuffleEnabled) {
+        shuffleToggleBtn.classList.remove("bg-slate-300");
+        shuffleToggleBtn.classList.add("bg-indigo-600");
+        shuffleKnob.classList.remove("translate-x-0");
+        shuffleKnob.classList.add("translate-x-5");
+      } else {
+        shuffleToggleBtn.classList.remove("bg-indigo-600");
+        shuffleToggleBtn.classList.add("bg-slate-300");
+        shuffleKnob.classList.remove("translate-x-5");
+        shuffleKnob.classList.add("translate-x-0");
+      }
+    }
+
+    function renderUnitGrid() {
+      unitGrid.innerHTML = "";
+      UNITS.forEach((u) => {
+        const active = u.id === selectedUnit;
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = active
+          ? "p-3.5 rounded-2xl border-2 border-slate-900 bg-slate-900 text-white text-left transition"
+          : "p-3.5 rounded-2xl border-2 border-slate-200 bg-white hover:border-slate-300 text-slate-800 text-left transition";
+        btn.innerHTML = `
+          <div class="flex items-center justify-between gap-2">
+            <span class="text-sm font-bold">${u.name}</span>
+            <span class="shrink-0 text-xs font-bold px-2 py-0.5 rounded-full ${active ? "bg-amber-400 text-slate-900" : "bg-slate-100 text-slate-600"}">${u.count}제</span>
+          </div>
+          <div class="text-xs mt-1 ${active ? "text-slate-300" : "text-slate-500"}">${u.desc}</div>
+        `;
+        btn.addEventListener("click", () => {
+          selectedUnit = u.id;
+          renderUnitGrid();
+        });
+        unitGrid.appendChild(btn);
+      });
+    }
+
+    function goHome() {
+      stopTimer();
+      topTabs.classList.remove("hidden");
+      quizView.classList.add("hidden");
+      resultView.classList.add("hidden");
+      progressWrap.classList.add("hidden");
+      timerDisplay.classList.add("hidden");
+      headerStatLabel.textContent = "총 24문제";
+      renderRecordStrip();
+      switchTopTab(currentTab);
+    }
+
+    function startQuiz(customQuestions = null, retryFlag = false) {
+      isRetryMode = retryFlag;
+      let rawList;
+      if (customQuestions) {
+        rawList = customQuestions;
+      } else if (selectedUnit === "all") {
+        rawList = QUESTIONS;
+      } else {
+        rawList = QUESTIONS.filter((q) => q.unit === selectedUnit);
+      }
+
+      activeQuestions = prepareQuestions(rawList, shuffleEnabled);
+      currentIndex = 0;
+      userAnswers = new Array(activeQuestions.length).fill(null);
+
+      topTabs.classList.add("hidden");
+      startView.classList.add("hidden");
+      studyView.classList.add("hidden");
+      resultView.classList.add("hidden");
+      quizView.classList.remove("hidden");
+      progressWrap.classList.remove("hidden");
+      shareToast.classList.add("hidden");
+
+      if (selectedMode === "exam" && !isRetryMode) {
+        startTimer();
+      } else {
+        stopTimer();
+        timerDisplay.classList.add("hidden");
+      }
+
+      renderQuestion();
+    }
+
+    function updateHeaderStat() {
+      const answeredCount = userAnswers.filter((a) => a !== null).length;
+      if (selectedMode === "practice" || isRetryMode) {
+        let correct = 0;
+        userAnswers.forEach((a, i) => {
+          if (a !== null && a === activeQuestions[i].answer) correct++;
+        });
+        headerStatLabel.textContent = `점수 ${correct} / ${activeQuestions.length}`;
+      } else {
+        headerStatLabel.textContent = `마킹 ${answeredCount} / ${activeQuestions.length}`;
+      }
+    }
+
+    function renderNavDots() {
+      navDots.innerHTML = "";
+      activeQuestions.forEach((q, idx) => {
+        const dot = document.createElement("button");
+        dot.type = "button";
+        const ans = userAnswers[idx];
+        let cls = "w-7 h-7 rounded-lg text-xs font-bold transition ";
+        if (idx === currentIndex) {
+          cls += "ring-2 ring-slate-900 ring-offset-1 ";
+        }
+        if (ans === null) {
+          cls += "bg-slate-100 text-slate-500 hover:bg-slate-200";
+        } else if (selectedMode === "exam" && !isRetryMode) {
+          cls += "bg-indigo-600 text-white";
+        } else if (ans === q.answer) {
+          cls += "bg-emerald-500 text-white";
+        } else {
+          cls += "bg-rose-500 text-white";
+        }
+        dot.className = cls;
+        dot.textContent = String(idx + 1);
+        dot.addEventListener("click", () => {
+          currentIndex = idx;
+          renderQuestion();
+        });
+        navDots.appendChild(dot);
+      });
+    }
+
+    function renderQuestion() {
+      const q = activeQuestions[currentIndex];
+      const chosen = userAnswers[currentIndex];
+      const showInstant = selectedMode === "practice" || isRetryMode;
+
+      updateHeaderStat();
+      renderNavDots();
+
+      progressText.textContent = `${currentIndex + 1} / ${activeQuestions.length} 문제`;
+      progressBar.style.width = `${((currentIndex + 1) / activeQuestions.length) * 100}%`;
+
+      qUnitBadge.textContent = q.unitLabel;
+      qRetryBadge.classList.toggle("hidden", !isRetryMode);
+      const pts = (100 / activeQuestions.length).toFixed(1);
+      qPointsBadge.textContent = `배점 약 ${pts}점`;
+
+      qText.textContent = `${currentIndex + 1}. ${q.question}`;
+
+      if (q.hanja || q.sub) {
+        qBox.classList.remove("hidden");
+        qHanja.textContent = q.hanja || "";
+        qSub.textContent = q.sub || "";
+      } else {
+        qBox.classList.add("hidden");
+      }
+
+      optionsList.innerHTML = "";
+      q.options.forEach((opt, idx) => {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        let cls = "opt-btn w-full text-left px-4 py-3 rounded-2xl border-2 text-sm sm:text-base font-medium flex items-start gap-2.5 ";
+
+        if (showInstant && chosen !== null) {
+          btn.disabled = true;
+          if (idx === q.answer) {
+            cls += "border-emerald-500 bg-emerald-50 text-emerald-950 font-bold";
+          } else if (idx === chosen) {
+            cls += "border-rose-500 bg-rose-50 text-rose-950";
+          } else {
+            cls += "border-slate-200 bg-white text-slate-500 opacity-60";
+          }
+        } else if (!showInstant && chosen === idx) {
+          cls += "border-indigo-600 bg-indigo-50 text-indigo-950 font-bold";
+        } else {
+          cls += "border-slate-200 bg-white text-slate-800 hover:border-indigo-400 hover:bg-indigo-50/40";
+        }
+
+        btn.className = cls;
+        btn.innerHTML = `<span class="shrink-0 font-bold ${(!showInstant && chosen === idx) ? "text-indigo-600" : "text-slate-400"}">${CIRCLED[idx]}</span><span>${opt}</span>`;
+        btn.addEventListener("click", () => handleSelect(idx));
+        optionsList.appendChild(btn);
+      });
+
+      if (showInstant && chosen !== null) {
+        const isCorrect = chosen === q.answer;
+        feedbackBox.classList.remove("hidden", "bg-emerald-50", "border-emerald-300", "bg-rose-50", "border-rose-300");
+        if (isCorrect) {
+          feedbackBox.classList.add("bg-emerald-50", "border-emerald-300");
+          feedbackTitle.className = "font-extrabold mb-1 text-emerald-700";
+          feedbackTitle.textContent = "정답입니다!";
+        } else {
+          feedbackBox.classList.add("bg-rose-50", "border-rose-300");
+          feedbackTitle.className = "font-extrabold mb-1 text-rose-700";
+          feedbackTitle.textContent = `오답입니다. 정답은 ${CIRCLED[q.answer]}번이에요.`;
+        }
+        feedbackExplain.textContent = q.explain;
+      } else {
+        feedbackBox.classList.add("hidden");
+      }
+
+      prevBtn.disabled = currentIndex === 0;
+      const isLast = currentIndex === activeQuestions.length - 1;
+      if (isLast) {
+        nextBtn.textContent = showInstant ? "결과 리포트 보기 →" : "제출하고 채점하기 →";
+      } else {
+        nextBtn.textContent = "다음 문제 →";
+      }
+      nextBtn.disabled = showInstant && chosen === null;
+    }
+
+    function handleSelect(idx) {
+      const showInstant = selectedMode === "practice" || isRetryMode;
+      if (showInstant && userAnswers[currentIndex] !== null) return;
+      userAnswers[currentIndex] = idx;
+      renderQuestion();
+    }
+
+    function attemptFinish() {
+      const unanswered = userAnswers.filter((a) => a === null).length;
+      if (unanswered > 0 && selectedMode === "exam" && !isRetryMode) {
+        modalDesc.textContent = `총 ${unanswered}문제가 비어 있습니다. 그대로 채점할까요?`;
+        submitModal.classList.remove("hidden");
+        return;
+      }
+      showResults();
+    }
+
+    function showResults() {
+      stopTimer();
+      submitModal.classList.add("hidden");
+      quizView.classList.add("hidden");
+      resultView.classList.remove("hidden");
+      progressBar.style.width = "100%";
+
+      const total = activeQuestions.length;
+      let correctCount = 0;
+      const unitStats = {};
+
+      activeQuestions.forEach((q, idx) => {
+        const isCorrect = userAnswers[idx] === q.answer;
+        if (isCorrect) correctCount++;
+        if (!unitStats[q.unit]) {
+          unitStats[q.unit] = { label: q.unitLabel.replace(/^[^\s]+\s/, ""), total: 0, correct: 0 };
+        }
+        unitStats[q.unit].total++;
+        if (isCorrect) unitStats[q.unit].correct++;
+      });
+
+      const score100 = Math.round((correctCount / total) * 100);
+      finalHundred.textContent = String(score100);
+      finalRaw.textContent = `${correctCount} / ${total} 문제 정답`;
+      headerStatLabel.textContent = `${score100}점 완료`;
+
+      const isFullExam = !isRetryMode && selectedUnit === "all";
+      const usedTimer = selectedMode === "exam" && !isRetryMode;
+
+      if (usedTimer) {
+        finalTimeBadge.textContent = `소요 시간 ${formatTime(elapsedSeconds)}`;
+        finalTimeBadge.classList.remove("hidden");
+      } else {
+        finalTimeBadge.classList.add("hidden");
+      }
+
+      // Persist stats on full exam
+      if (isFullExam) {
+        const st = loadStats();
+        st.attempts = (st.attempts || 0) + 1;
+        if (st.bestScore === null || score100 > st.bestScore) {
+          st.bestScore = score100;
+        }
+        if (score100 === 100 && usedTimer) {
+          if (st.bestPerfectTime === null || elapsedSeconds < st.bestPerfectTime) {
+            st.bestPerfectTime = elapsedSeconds;
+          }
+        }
+        saveStats(st);
+      }
+
+      const timeSuffix = usedTimer ? ` (${formatTime(elapsedSeconds)})` : "";
+      lastResultSummary = `[한문 2학기 기말 내신 모의고사] ${score100}점 (${correctCount}/${total})${timeSuffix}`;
+
+      const wrongCount = total - correctCount;
+      if (wrongCount === 0) {
+        finalMsg.textContent = "완벽합니다! 이 실력 그대로 시험장에 들어가면 만점입니다.";
+        retryWrongBtn.classList.add("hidden");
+        if (typeof confetti === "function") {
+          confetti({ particleCount: 80, spread: 65, origin: { y: 0.6 } });
+        }
+      } else {
+        finalMsg.textContent = `틀린 ${wrongCount}문제만 바로 다시 풀어서 구멍을 완전히 메워 보세요!`;
+        wrongCountSpan.textContent = String(wrongCount);
+        retryWrongBtn.classList.remove("hidden");
+      }
+
+      unitBreakdown.innerHTML = "";
+      const unitNameMap = {
+        basic: "①~④ 기초 · 필순 · 짜임 · 부수",
+        word: "⑤ 단어의 짜임",
+        idiom: "⑥~⑧ 고사성어 24선",
+        passage: "⑨~⑩ 증자의 삼성 · 훈민정음",
+        vocab: "⑪ 핵심 어휘 21선"
+      };
+      Object.keys(unitStats).forEach((ukey) => {
+        const st = unitStats[ukey];
+        const pct = Math.round((st.correct / st.total) * 100);
+        const barColor = pct === 100 ? "bg-emerald-500" : pct >= 70 ? "bg-indigo-500" : "bg-rose-500";
+        const row = document.createElement("div");
+        row.innerHTML = `
+          <div class="flex justify-between text-xs font-semibold text-slate-700 mb-1">
+            <span>${unitNameMap[ukey] || st.label}</span>
+            <span>${st.correct} / ${st.total} (${pct}%)</span>
+          </div>
+          <div class="w-full h-2 bg-slate-200 rounded-full overflow-hidden">
+            <div class="h-full ${barColor} rounded-full" style="width: ${pct}%;"></div>
+          </div>
+        `;
+        unitBreakdown.appendChild(row);
+      });
+
+      reviewFilter = wrongCount > 0 ? "wrong" : "all";
+      renderReviewList();
+    }
+
+    function renderReviewList() {
+      if (reviewFilter === "all") {
+        filterAllBtn.className = "px-3 py-1.5 rounded-lg text-xs font-bold bg-slate-900 text-white";
+        filterWrongBtn.className = "px-3 py-1.5 rounded-lg text-xs font-bold bg-slate-100 text-slate-600 hover:bg-slate-200";
+      } else {
+        filterWrongBtn.className = "px-3 py-1.5 rounded-lg text-xs font-bold bg-rose-600 text-white";
+        filterAllBtn.className = "px-3 py-1.5 rounded-lg text-xs font-bold bg-slate-100 text-slate-600 hover:bg-slate-200";
+      }
+
+      reviewList.innerHTML = "";
+      let shown = 0;
+      activeQuestions.forEach((q, idx) => {
+        const ans = userAnswers[idx];
+        const isCorrect = ans === q.answer;
+        if (reviewFilter === "wrong" && isCorrect) return;
+        shown++;
+
+        const card = document.createElement("div");
+        card.className = isCorrect
+          ? "rounded-2xl p-4 border border-emerald-200 bg-emerald-50/70"
+          : "rounded-2xl p-4 border border-rose-200 bg-rose-50/70";
+        const myChoice = ans === null ? "미응답" : `${CIRCLED[ans]} ${q.options[ans]}`;
+        card.innerHTML = `
+          <div class="flex items-center justify-between gap-2 mb-1">
+            <span class="text-xs font-bold ${isCorrect ? "text-emerald-700" : "text-rose-700"}">${idx + 1}번 ${isCorrect ? "[정답]" : "[오답]"} · ${q.unitLabel}</span>
+          </div>
+          <div class="font-bold text-sm text-slate-900 mb-1.5">${q.question}</div>
+          ${!isCorrect ? `<div class="text-xs text-rose-700 mb-1">내 답: ${myChoice}</div>` : ""}
+          <div class="text-xs text-slate-800 leading-relaxed">
+            <span class="font-bold text-emerald-800">정답:</span> ${CIRCLED[q.answer]} ${q.options[q.answer]}<br />
+            <span class="text-slate-600">${q.explain}</span>
+          </div>
+        `;
+        reviewList.appendChild(card);
+      });
+
+      if (shown === 0) {
+        reviewList.innerHTML = `<div class="text-center py-6 text-sm font-semibold text-emerald-700 bg-emerald-50 rounded-2xl border border-emerald-200">오답이 없습니다! 모든 문제를 정확히 맞혔어요.</div>`;
+      }
+    }
+
+    function copyResultText() {
+      const showCopied = () => {
+        shareToast.classList.remove("hidden");
+        setTimeout(() => shareToast.classList.add("hidden"), 2200);
+      };
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(lastResultSummary).then(showCopied).catch(fallbackCopy);
+      } else {
+        fallbackCopy();
+      }
+      function fallbackCopy() {
+        const ta = document.createElement("textarea");
+        ta.value = lastResultSummary;
+        ta.style.position = "fixed";
+        ta.style.opacity = "0";
+        document.body.appendChild(ta);
+        ta.select();
+        try { document.execCommand("copy"); } catch (e) {}
+        document.body.removeChild(ta);
+        showCopied();
+      }
+    }
+
+    // Event Listeners
+    tabQuizBtn.addEventListener("click", () => switchTopTab("quiz"));
+    tabStudyBtn.addEventListener("click", () => switchTopTab("study"));
+
+    modePracticeBtn.addEventListener("click", () => {
+      selectedMode = "practice";
+      renderModeButtons();
+    });
+    modeExamBtn.addEventListener("click", () => {
+      selectedMode = "exam";
+      renderModeButtons();
+    });
+    shuffleToggleBtn.addEventListener("click", () => {
+      shuffleEnabled = !shuffleEnabled;
+      renderShuffleToggle();
+    });
+    resetRecordBtn.addEventListener("click", () => {
+      saveStats({ bestScore: null, bestPerfectTime: null, attempts: 0 });
+      renderRecordStrip();
+    });
+    startQuizBtn.addEventListener("click", () => startQuiz());
+    homeBtn.addEventListener("click", goHome);
+    backMenuBtn.addEventListener("click", goHome);
+
+    flashcardBtn.addEventListener("click", () => {
+      fcFlipped = !fcFlipped;
+      renderStudyView();
+    });
+    fcPrevBtn.addEventListener("click", () => {
+      const cards = STUDY_CARDS[studyCat] || [];
+      fcIndex = (fcIndex - 1 + cards.length) % cards.length;
+      fcFlipped = false;
+      renderStudyView();
+    });
+    fcNextBtn.addEventListener("click", () => {
+      const cards = STUDY_CARDS[studyCat] || [];
+      fcIndex = (fcIndex + 1) % cards.length;
+      fcFlipped = false;
+      renderStudyView();
+    });
+
+    prevBtn.addEventListener("click", () => {
+      if (currentIndex > 0) {
+        currentIndex--;
+        renderQuestion();
+      }
+    });
+
+    nextBtn.addEventListener("click", () => {
+      if (currentIndex < activeQuestions.length - 1) {
+        currentIndex++;
+        renderQuestion();
+      } else {
+        attemptFinish();
+      }
+    });
+
+    modalCancelBtn.addEventListener("click", () => submitModal.classList.add("hidden"));
+    modalConfirmBtn.addEventListener("click", () => showResults());
+
+    retryWrongBtn.addEventListener("click", () => {
+      const wrongQs = activeQuestions.filter((q, i) => userAnswers[i] !== q.answer);
+      if (wrongQs.length > 0) {
+        startQuiz(wrongQs, true);
+      }
+    });
+
+    shareResultBtn.addEventListener("click", copyResultText);
+
+    filterAllBtn.addEventListener("click", () => {
+      reviewFilter = "all";
+      renderReviewList();
+    });
+    filterWrongBtn.addEventListener("click", () => {
+      reviewFilter = "wrong";
+      renderReviewList();
+    });
+
+    // Keyboard shortcuts for desktop users
+    document.addEventListener("keydown", (e) => {
+      if (quizView.classList.contains("hidden") || !submitModal.classList.contains("hidden")) return;
+      if (e.key >= "1" && e.key <= "5") {
+        handleSelect(Number(e.key) - 1);
+      } else if (e.key === "ArrowLeft" && currentIndex > 0) {
+        currentIndex--;
+        renderQuestion();
+      } else if ((e.key === "ArrowRight" || e.key === "Enter") && !nextBtn.disabled) {
+        if (currentIndex < activeQuestions.length - 1) {
+          currentIndex++;
+          renderQuestion();
+        } else {
+          attemptFinish();
+        }
+      }
+    });
+
+    // Init
+    renderRecordStrip();
+    renderModeButtons();
+    renderShuffleToggle();
+    renderUnitGrid();
+  </script>
+</body>
+</html>
+```
